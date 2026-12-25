@@ -1445,6 +1445,73 @@ h3 { font-family: var(--serif); font-weight: 700; letter-spacing: -.01em; }
 .site-footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, transparent, #8b5cf6, #ec4899, #3b82f6, transparent); }
 .site-footer h3 { font-family: var(--serif); letter-spacing: .01em; }
 
+/* ==========================================================
+   3D PLUS — scroll reveal, tilt cards, floating 3D shapes, depth headings
+   ========================================================== */
+/* 3D scroll reveal (aate waqt element neeche se ghoom kar seedha hota hai; ruk kar transform none = text crisp) */
+.reveal { transform: perspective(1100px) rotateX(16deg) translateY(46px) scale(.97); transform-origin: 50% 100%; }
+.reveal.is-visible { transform: none; }
+
+/* Content shapes ke upar */
+.section > .container { position: relative; z-index: 1; }
+
+/* Generic 3D tilt glare */
+.tilt3d { transform-style: preserve-3d; will-change: transform; }
+.glare3d {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3; opacity: 0;
+  background: radial-gradient(380px circle at var(--gx, 50%) var(--gy, 0%), rgba(255,255,255,.22), transparent 45%);
+  mix-blend-mode: soft-light; transition: opacity .35s;
+}
+.tilt3d.is-tilting .glare3d { opacity: 1; }
+.tilt3d.is-tilting { box-shadow: 0 40px 70px -30px rgba(0,0,0,.55), 0 0 0 1px rgba(167,139,250,.35); }
+.compare-col, .why-list li, .contact-card { position: relative; }
+
+/* Portfolio image pops forward on hover */
+.work-item.is-tilting .art-img > img { transform: scale(1.08); }
+
+/* Depth headings (halki 3D extrusion) */
+.section:not(.section--light):not(.section--bright) .section-head h2,
+#contact .contact-card h2 {
+  text-shadow: 0 1px 0 rgba(167,139,250,.45), 0 2px 0 rgba(139,92,246,.35), 0 3px 0 rgba(109,40,217,.28), 0 4px 0 rgba(76,29,149,.22), 0 14px 30px rgba(0,0,0,.55);
+}
+.section--light .section-head h2, .section--bright .section-head h2, #why-us h2 {
+  text-shadow: 0 1px 0 #e9defe, 0 2px 0 #ddd0fb, 0 3px 0 #cfbff7, 0 12px 26px rgba(109,40,217,.25);
+}
+.hero h1 { text-shadow: 0 2px 0 rgba(139,92,246,.35), 0 4px 0 rgba(76,29,149,.25), 0 18px 40px rgba(0,0,0,.5); }
+
+/* Floating 3D shapes */
+.shape3d { position: absolute; z-index: 0; pointer-events: none; transform-style: preserve-3d; perspective: 900px; }
+.shape3d .s3-inner { position: absolute; inset: 0; transform-style: preserve-3d; animation: s3spin var(--dur, 22s) linear infinite; }
+.cube3d { width: var(--s, 90px); height: var(--s, 90px); }
+.cube3d .face {
+  position: absolute; inset: 0; border-radius: 14px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c, #8b5cf6) 35%, transparent), rgba(255,255,255,.04));
+  border: 1px solid color-mix(in srgb, var(--c, #8b5cf6) 60%, transparent);
+  box-shadow: inset 0 0 24px color-mix(in srgb, var(--c, #8b5cf6) 35%, transparent);
+  backdrop-filter: blur(2px);
+}
+.cube3d .f1 { transform: translateZ(calc(var(--s, 90px) / 2)); }
+.cube3d .f2 { transform: rotateY(180deg) translateZ(calc(var(--s, 90px) / 2)); }
+.cube3d .f3 { transform: rotateY(90deg) translateZ(calc(var(--s, 90px) / 2)); }
+.cube3d .f4 { transform: rotateY(-90deg) translateZ(calc(var(--s, 90px) / 2)); }
+.cube3d .f5 { transform: rotateX(90deg) translateZ(calc(var(--s, 90px) / 2)); }
+.cube3d .f6 { transform: rotateX(-90deg) translateZ(calc(var(--s, 90px) / 2)); }
+.ring3d { width: var(--s, 140px); height: var(--s, 140px); }
+.ring3d .face { position: absolute; inset: 0; border-radius: 50%; border: 10px solid transparent;
+  background: conic-gradient(from 0deg, var(--c, #8b5cf6), #ec4899, #3b82f6, var(--c, #8b5cf6)) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--c, #8b5cf6) 70%, transparent)); opacity: .75; }
+.ring3d .f2 { transform: rotateY(60deg); opacity: .45; } .ring3d .f3 { transform: rotateY(120deg); opacity: .3; }
+.shape3d.floaty { animation: s3float 7s ease-in-out infinite; }
+@keyframes s3spin { from { transform: rotateX(0) rotateY(0) rotateZ(0); } to { transform: rotateX(360deg) rotateY(720deg) rotateZ(360deg); } }
+@keyframes s3float { 0%,100% { translate: 0 0; } 50% { translate: 0 -22px; } }
+@media (max-width: 860px) { .shape3d { scale: .6; opacity: .7; } }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { transform: none; }
+  .shape3d .s3-inner, .shape3d.floaty { animation: none; }
+}
+
 </style>
 
   <!-- Structured data (sirf verified details) -->
@@ -2381,6 +2448,70 @@ const CONTACT = {
     window.addEventListener("resize", place);
     people.forEach((img) => img.addEventListener("load", place));
   }
+
+  /* ---------- 9d) 3D PLUS: tilt cards, phone scroll-3D, floating shapes ---------- */
+  const tiltTargets = document.querySelectorAll(".work-item, #process .step, .compare-col, #why-us .why-list li, .contact-card");
+  tiltTargets.forEach((el) => {
+    el.classList.add("tilt3d");
+    const g = document.createElement("span"); g.className = "glare3d"; g.setAttribute("aria-hidden", "true"); el.appendChild(g);
+  });
+  if (!reduceMotion && canHover) {
+    tiltTargets.forEach((el) => {
+      const max = el.classList.contains("contact-card") ? 6 : 12;
+      el.addEventListener("mousemove", (e) => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        el.classList.add("is-tilting");
+        el.style.transition = "transform .12s ease-out, box-shadow .4s";
+        el.style.transform = `perspective(900px) rotateX(${((0.5 - y) * max).toFixed(2)}deg) rotateY(${((x - 0.5) * max * 1.2).toFixed(2)}deg) translateY(-6px)`;
+        el.style.setProperty("--gx", (x * 100).toFixed(1) + "%"); el.style.setProperty("--gy", (y * 100).toFixed(1) + "%");
+      });
+      el.addEventListener("mouseleave", () => {
+        el.classList.remove("is-tilting");
+        el.style.transition = "transform .6s cubic-bezier(.2,.8,.2,1), box-shadow .4s";
+        el.style.transform = "";
+      });
+    });
+  }
+  // Phone/tablet: scroll karte waqt cards halke 3D me ghoomte hain
+  if (!reduceMotion && !canHover) {
+    const scrollEls = [...document.querySelectorAll(".work-item, .compare-col, #process .step")];
+    let ticking = false;
+    const upd = () => {
+      const vh = window.innerHeight;
+      scrollEls.forEach((el) => {
+        if (!el.classList.contains("is-visible") && el.classList.contains("reveal")) return;
+        const r = el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > vh) return;
+        const p = ((r.top + r.height / 2) - vh / 2) / vh;  // -0.5 .. 0.5
+        el.style.transform = `perspective(900px) rotateX(${(p * -14).toFixed(2)}deg) scale(${(1 - Math.abs(p) * 0.06).toFixed(3)})`;
+      });
+      ticking = false;
+    };
+    window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+    setTimeout(upd, 1200);
+  }
+  // Floating 3D shapes (dark sections)
+  const shapes = [
+    ["#why-custom", "cube", { left: "6%", top: "14%" }, "#8b5cf6", 80, 26],
+    ["#why-custom", "ring", { right: "5%", bottom: "10%" }, "#ec4899", 130, 30],
+    ["#work", "ring", { left: "3%", top: "8%" }, "#3b82f6", 120, 28],
+    ["#work", "cube", { right: "4%", bottom: "6%" }, "#60a5fa", 70, 20],
+    ["#team", "cube", { right: "7%", top: "10%" }, "#06b6d4", 76, 24],
+    ["#faq", "ring", { left: "6%", top: "18%" }, "#ec4899", 110, 26],
+    ["#faq", "cube", { right: "8%", bottom: "14%" }, "#a78bfa", 64, 18],
+    ["#contact", "cube", { left: "4%", top: "10%" }, "#8b5cf6", 70, 22]
+  ];
+  shapes.forEach(([sel, type, pos, c, s, dur], i) => {
+    const host = document.querySelector(sel); if (!host) return;
+    const el = document.createElement("div");
+    el.className = `shape3d ${type}3d floaty`; el.setAttribute("aria-hidden", "true");
+    Object.assign(el.style, pos); el.style.setProperty("--c", c); el.style.setProperty("--s", s + "px");
+    el.style.animationDelay = `${-i * 1.3}s`;
+    const n = type === "cube" ? 6 : 3;
+    el.innerHTML = `<div class="s3-inner" style="--dur:${dur}s">${Array.from({ length: n }, (_, k) => `<span class="face f${k + 1}"></span>`).join("")}</div>`;
+    host.appendChild(el);
+  });
 
   /* ---------- 10) Year ---------- */
   const y = document.getElementById("year");
